@@ -1,4 +1,4 @@
-# dossier
+# dossierviz
 
 A small, opinionated Python plotting library on top of Matplotlib. Every
 public function takes a pandas `DataFrame` and returns a `Figure`, styled in
@@ -8,11 +8,20 @@ lines, inward ticks, faint dotted gridlines, monospace type.
 ## Install
 
 ```bash
-pip install -r requirements.txt
+pip install dossierviz
 ```
 
-(No PyPI package — just drop the `dossier/` directory into your project or
-install it locally with `pip install -e .` if you add a `pyproject.toml`.)
+The distribution is named `dossierviz`, but you import it as `dossier`:
+
+```python
+import dossier as dz
+```
+
+To work from a clone instead, install it in editable mode:
+
+```bash
+pip install -e .
+```
 
 ## Usage
 
