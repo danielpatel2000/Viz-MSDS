@@ -18,23 +18,41 @@ import dossier as dz
 OUTDIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
 
 
+REGIONS = {
+    # base sales, $/day growth trend, weekly-seasonality amplitude/phase, cost as a
+    # fraction of sales, fixed cost overhead, noise scale
+    "North": {"base": 90, "trend": 0.30, "amp": 6, "phase": 0.0, "cost_frac": 0.55, "overhead": 10, "noise": 6},
+    "South": {"base": 140, "trend": -0.35, "amp": 10, "phase": 1.5, "cost_frac": 0.70, "overhead": 25, "noise": 9},
+    "East": {"base": 70, "trend": 0.85, "amp": 4, "phase": 3.0, "cost_frac": 0.40, "overhead": 5, "noise": 5},
+    "West": {"base": 150, "trend": 0.10, "amp": 14, "phase": 4.5, "cost_frac": 0.62, "overhead": 30, "noise": 11},
+}
+
+
 def make_data(seed: int = 7) -> pd.DataFrame:
+    """Build a synthetic daily DataFrame with real per-region growth trends,
+    weekly seasonality, a seasonal temperature cycle, and sales/cost/signal
+    correlations -- rather than every region drawing from one distribution."""
     rng = np.random.default_rng(seed)
-    dates = pd.date_range("2025-01-01", periods=60, freq="D")
-    regions = ["North", "South", "East", "West"]
-    rows = []
-    for d in dates:
-        for r in regions:
-            rows.append({
-                "date": d,
-                "region": r,
-                "sales": max(0, rng.normal(100 + 10 * regions.index(r), 20)),
-                "cost": max(0, rng.normal(60, 12)),
-                "temperature": rng.normal(18, 5),
-                "signal": rng.normal(0, 1),
-            })
-    df = pd.DataFrame(rows)
+    dates = pd.date_range("2025-01-01", periods=90, freq="D")
+    t = np.arange(len(dates))
+    frames = []
+    for region, p in REGIONS.items():
+        sales = (p["base"] + p["trend"] * t
+                 + p["amp"] * np.sin(2 * np.pi * t / 7 + p["phase"])
+                 + rng.normal(0, p["noise"], len(t)))
+        sales = np.clip(sales, 5, None)
+        cost = p["cost_frac"] * sales + p["overhead"] + rng.normal(0, p["noise"] * 0.4, len(t))
+        cost = np.clip(cost, 1, None)
+        frames.append(pd.DataFrame({"date": dates, "region": region, "sales": sales, "cost": cost}))
+    df = pd.concat(frames, ignore_index=True)
     df["profit"] = df["sales"] - df["cost"]
+
+    # a common seasonal warming trend across the quarter, plus regional noise
+    df["temperature"] = (12 + 10 * np.sin(2 * np.pi * (df["date"].dt.dayofyear) / 365 - np.pi / 2)
+                          + rng.normal(0, 2, len(df)))
+    # signal tracks each region's profit margin (a real, discoverable correlation)
+    margin = (df["profit"] / df["sales"]).to_numpy()
+    df["signal"] = 2 * (margin - margin.mean()) / margin.std() + rng.normal(0, 0.4, len(df))
     return df
 
 

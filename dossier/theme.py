@@ -46,7 +46,10 @@ def apply_theme(mode: str = "dark") -> list[str]:
         "axes.grid": True, "grid.color": p["grid"], "grid.linestyle": ":", "grid.linewidth": 0.5,
         "xtick.direction": "in", "ytick.direction": "in",
         "lines.linewidth": 1.0, "patch.edgecolor": p["bg"],
-        "legend.frameon": False, "legend.fontsize": 7,
+        "legend.frameon": True, "legend.fontsize": 7, "legend.facecolor": p["bg"],
+        "legend.edgecolor": p["grid"], "legend.framealpha": 0.9,
+        "boxplot.whiskerprops.color": p["fg"], "boxplot.capprops.color": p["fg"],
+        "boxplot.medianprops.color": p["bg"], "boxplot.flierprops.markeredgecolor": p["fg"],
         "axes.prop_cycle": mpl.cycler(color=p["accents"]),
     })
     return list(p["accents"])

@@ -169,6 +169,7 @@ def plot_heatmap(df: pd.DataFrame, x=None, y=None, hue=None, *, title=None,
         if len(nums) < 2:
             raise ValueError("Need at least 2 numeric columns for a correlation heatmap")
         matrix, title = df[nums].corr(), title or "correlation matrix"
+        kwargs.setdefault("vmin", -1); kwargs.setdefault("vmax", 1)
     im = ax.imshow(matrix.values, cmap="RdGy_r" if mode == "dark" else "RdGy", aspect="auto", **kwargs)
     ax.set_xticks(range(len(matrix.columns))); ax.set_xticklabels(matrix.columns, rotation=45, ha="right")
     ax.set_yticks(range(len(matrix.index))); ax.set_yticklabels(matrix.index)
